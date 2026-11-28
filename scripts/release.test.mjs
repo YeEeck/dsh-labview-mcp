@@ -39,6 +39,29 @@ import {
 const SCRIPT_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), 'release.mjs')
 const temporaryDirectories = []
 
+/**
+ * The fixture release's versions are DERIVED, not written down: `runRelease`
+ * refuses a release the plugin could not install, so the fixture tag must sit
+ * inside the plugin's binary dependency range. Reading both off the manifests
+ * means the next upstream bump cannot quietly break these tests.
+ */
+const pluginManifest = JSON.parse(
+  await readFile(new URL('../packages/dsh-labview-mcp/package.json', import.meta.url), 'utf8'),
+)
+const PLUGIN_VERSION = pluginManifest.version
+const FIXTURE_VERSION = `${pluginManifest.dependencies['dsh-labview-mcp-win32-x64']
+  .replace(/^[~^]/, '')
+  .split('.')
+  .slice(0, 2)
+  .join('.')}.99`
+const FIXTURE_TAG = `v${FIXTURE_VERSION}`
+const PLUGIN_TARBALL_PATTERN = new RegExp(
+  `^dsh-labview-mcp-${PLUGIN_VERSION.replaceAll('.', '\\.')}\\.tgz$`,
+)
+const FIXTURE_TARBALL_PATTERN = new RegExp(
+  `^dsh-labview-mcp-win32-x64-${FIXTURE_VERSION.replaceAll('.', '\\.')}\\.tgz$`,
+)
+
 after(async () => {
   await Promise.all(
     temporaryDirectories.map((directory) => rm(directory, { recursive: true, force: true })),
@@ -130,7 +153,7 @@ async function createFixture({
   const root = await makeTemporaryDirectory()
   const releaseDirectory = path.join(root, 'release')
   const files = {
-    'VERSION.txt': 'tag: v3.1.99\nversion: 3.1.99\ncommit: fixture\n',
+    'VERSION.txt': `tag: ${FIXTURE_TAG}\nversion: ${FIXTURE_VERSION}\ncommit: fixture\n`,
     ...(omitExecutable ? {} : { 'bin/LabVIEWMCP.exe': 'fixture executable\n' }),
     'bin/pylabview/app/LICENSE-pylabview.txt': 'pylabview fixture license\n',
     'bin/scripts/check.py': 'print("fixture")\n',
@@ -168,7 +191,7 @@ async function createFixture({
     name: 'labview-mcp.zip',
     size: zipStat.size,
     browser_download_url:
-      'https://github.com/Zuehlke/labview-mcp/releases/download/v3.1.99/labview-mcp.zip',
+      `https://github.com/Zuehlke/labview-mcp/releases/download/${FIXTURE_TAG}/labview-mcp.zip`,
   }
   if (!omitZipDigest) {
     zipAsset.digest = zipDigestOverride ?? `sha256:${zipSha256}`
@@ -180,14 +203,14 @@ async function createFixture({
       size: manifestStat.size,
       digest: `sha256:${manifestSha256}`,
       browser_download_url:
-        'https://github.com/Zuehlke/labview-mcp/releases/download/v3.1.99/labview-mcp.manifest.sha256',
+        `https://github.com/Zuehlke/labview-mcp/releases/download/${FIXTURE_TAG}/labview-mcp.manifest.sha256`,
     })
   }
 
   const releaseJsonPath = path.join(root, 'release.json')
   await writeFile(
     releaseJsonPath,
-    `${JSON.stringify({ tag_name: 'v3.1.99', assets }, null, 2)}\n`,
+    `${JSON.stringify({ tag_name: FIXTURE_TAG, assets }, null, 2)}\n`,
   )
 
   return {
@@ -246,9 +269,9 @@ test('a good fixture produces both tarballs and a complete binary package', asyn
   })
 
   assert.equal(summary.ok, true)
-  assert.equal(summary.release.tag, 'v3.1.99')
-  assert.equal(summary.binary.version, '3.1.99')
-  assert.equal(summary.plugin.version, '1.1.0')
+  assert.equal(summary.release.tag, FIXTURE_TAG)
+  assert.equal(summary.binary.version, FIXTURE_VERSION)
+  assert.equal(summary.plugin.version, PLUGIN_VERSION)
   assert.equal(summary.plugin.packageName, 'dsh-labview-mcp')
   assert.equal(summary.expectedFileCount, fixture.fileCount)
   assert.equal(summary.downloads.zip.source, 'local')
@@ -259,8 +282,8 @@ test('a good fixture produces both tarballs and a complete binary package', asyn
   assert.equal(await exists(summary.plugin.tarballPath), true)
   assert.ok(summary.binary.tarballBytes > 0)
   assert.ok(summary.plugin.tarballBytes > 0)
-  assert.match(path.basename(summary.binary.tarballPath), /^dsh-labview-mcp-win32-x64-3\.1\.99\.tgz$/)
-  assert.match(path.basename(summary.plugin.tarballPath), /^dsh-labview-mcp-1\.1\.0\.tgz$/)
+  assert.match(path.basename(summary.binary.tarballPath), FIXTURE_TARBALL_PATTERN)
+  assert.match(path.basename(summary.plugin.tarballPath), PLUGIN_TARBALL_PATTERN)
 
   const binaryEntries = await listTarballEntries(summary.binary.tarballPath)
   for (const required of [

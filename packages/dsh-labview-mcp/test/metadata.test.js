@@ -22,12 +22,12 @@ function assertSelfContainedSvg(svg, { width, height, viewBox }) {
   }
 }
 
-test('public plugin version is 1.1.0 and requires its binary dependency', () => {
+test('public plugin version is 1.2.0 and requires its binary dependency', () => {
   assert.equal(manifest.name, 'dsh-labview-mcp')
-  assert.equal(manifest.version, '1.1.0')
+  assert.equal(manifest.version, '1.2.0')
   assert.equal(manifest.scripts, undefined)
   assert.deepEqual(manifest.dependencies, {
-    'dsh-labview-mcp-win32-x64': '~3.1.0',
+    'dsh-labview-mcp-win32-x64': '~3.3.0',
   })
   assert.equal(manifest.optionalDependencies, undefined)
   assert.equal(manifest.exports['.'], './index.js')
@@ -82,8 +82,8 @@ test('English locale states the unofficial status, cost, requirements, and diagn
     "Zuehlke's LabVIEW MCP",
     'provisions',
     '57 MB',
-    '123',
-    '65–75k',
+    '130',
+    '70–85k',
     'Windows x64',
     'Plugins',
     'new sessions',
@@ -108,8 +108,8 @@ test('Chinese locale is complete and points at the Chinese detail document', asy
     'Zuehlke',
     '供给',
     '57 MB',
-    '123',
-    '65–75k',
+    '130',
+    '70–85k',
     'Windows x64',
     'Plugins',
     'mcp__labview__*',
