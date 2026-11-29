@@ -87,6 +87,18 @@ export const NPMMIRROR_SYNC_URL = 'https://registry-direct.npmmirror.com'
 export const REGISTRY_VERIFY_ATTEMPTS = 30
 export const REGISTRY_VERIFY_INTERVAL_MS = 10 * 1000
 
+/**
+ * Budget for the check that runs AFTER a real publish. A 60 MB package is not
+ * served the moment `npm publish` returns: the registry answers 202 ("being
+ * processed and may take a few minutes to become available"). The first real
+ * binary publish through this script (3.3.0, 2026-11-29) appeared 12 minutes
+ * after the PUT and the mirror 14 minutes after the sync request, so the 6 x 5 s
+ * npmjs budget and the 30 x 10 s mirror budget both failed a publish that had
+ * succeeded - and skipped the mirror sync that follows them.
+ */
+export const POST_PUBLISH_VERIFY_ATTEMPTS = 90
+export const POST_PUBLISH_VERIFY_INTERVAL_MS = 10 * 1000
+
 const BINARY_PACKAGE_DIRECTORY_NAME = 'dsh-labview-mcp-win32-x64'
 const BINARY_REQUIRED_ENTRIES = Object.freeze([
   'runtime/bin/LabVIEWMCP.exe',
@@ -1232,14 +1244,16 @@ export async function runRelease({
             packageName: targetName,
             version: publishedVersion,
             registryUrl,
-            attempts: 6,
-            intervalMs: 5_000,
+            attempts: POST_PUBLISH_VERIFY_ATTEMPTS,
+            intervalMs: POST_PUBLISH_VERIFY_INTERVAL_MS,
             fetchImpl,
           }),
           npmmirror: await waitForRegistryVersion({
             packageName: targetName,
             version: publishedVersion,
             registryUrl: NPMMIRROR_REGISTRY,
+            attempts: POST_PUBLISH_VERIFY_ATTEMPTS,
+            intervalMs: POST_PUBLISH_VERIFY_INTERVAL_MS,
             sync: true,
             fetchImpl,
           }),
