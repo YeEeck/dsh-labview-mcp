@@ -351,7 +351,7 @@ export class LabviewService {
       const required = BINARY_PACKAGE_RANGE ? `${BINARY_PACKAGE_NAME}@${BINARY_PACKAGE_RANGE}` : BINARY_PACKAGE_NAME
       throw new Error(
         `${required} is not installed; reinstall dsh-labview-mcp `
-        + '(a package mirror may not carry the 57 MB runtime package yet)',
+        + '(a package mirror may not carry the 58 MB runtime package yet)',
       )
     }
 

@@ -44,7 +44,7 @@ function routesFor(service, overrides = {}) {
     service,
     binaryPackageRoot: 'C:\\profile\\node_modules\\dsh-labview-mcp-win32-x64',
     binaryPackageName: 'dsh-labview-mcp-win32-x64',
-    binaryPackageRange: '~3.3.0',
+    binaryPackageRange: '~3.4.2',
     toolsRoot: 'C:\\Users\\PC\\.dsh\\tools\\labview-mcp',
     now: () => 0,
     ...overrides,
@@ -90,7 +90,7 @@ test('GET reports the runtime status, the binary package, and the tools director
     installed: true,
     root: 'C:\\profile\\node_modules\\dsh-labview-mcp-win32-x64',
     name: 'dsh-labview-mcp-win32-x64',
-    range: '~3.3.0',
+    range: '~3.4.2',
   })
   assert.equal(body.toolsRoot, 'C:\\Users\\PC\\.dsh\\tools\\labview-mcp')
   assert.equal(body.repairing, false)
@@ -105,7 +105,7 @@ test('a missing binary package reports the required package and range', async ()
     installed: false,
     root: null,
     name: 'dsh-labview-mcp-win32-x64',
-    range: '~3.3.0',
+    range: '~3.4.2',
   })
 })
 

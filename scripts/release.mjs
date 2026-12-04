@@ -1061,7 +1061,7 @@ export async function runRelease({
         fetchImpl,
       })
     }
-    // A plugin published while a mirror still lacks the 57 MB runtime package
+    // A plugin published while a mirror still lacks the 58 MB runtime package
     // installs silently without a runtime on that mirror; refuse until both
     // registries serve the exact binary version this plugin requires, even when
     // the cooldown was explicitly overridden.

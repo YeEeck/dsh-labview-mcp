@@ -101,7 +101,7 @@ test('bundle manifest declares a patch and the patch file exists', async () => {
 
 test('package declares the runtime package as a required dependency and has no scripts', () => {
   assert.deepEqual(manifest.dependencies, {
-    'dsh-labview-mcp-win32-x64': '~3.3.0',
+    'dsh-labview-mcp-win32-x64': '~3.4.2',
   })
   assert.equal(manifest.optionalDependencies, undefined)
   assert.equal(manifest.devDependencies, undefined)

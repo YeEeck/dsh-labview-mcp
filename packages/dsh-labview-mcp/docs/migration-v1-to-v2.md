@@ -181,4 +181,4 @@ Pop-Location
 Move-Item "$tmp\dsh-labview-mcp-1.0.0.tgz" 'D:\Code\dsh-proj\dsh-labview-mcp\dist\dsh-labview-mcp-1.0.0-local.tgz' -Force
 ```
 
-不要修改仓库内 `packages/dsh-labview-mcp/package.json` 的 `dependencies`（它应与插件当前的二元包范围一致，本次发布为 `~3.3.0`）。
+不要修改仓库内 `packages/dsh-labview-mcp/package.json` 的 `dependencies`（它应与插件当前的二元包范围一致，本次发布为 `~3.4.2`）。
