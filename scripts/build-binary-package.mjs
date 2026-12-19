@@ -57,12 +57,12 @@ export const DEFAULT_OUT_DIRECTORY = path.join(
 export const DEFAULT_PACK_DESTINATION = path.join(REPOSITORY_ROOT, 'dist')
 
 /**
- * The upstream v3.4.2 release contains 5,614 files (including the Python
+ * The upstream v3.9.7 release contains 5,883 files (including the Python
  * bytecode files that upstream deliberately ships in `__pycache__`). The
  * release script for a future upstream tag passes that tag's own manifest
- * count; this default makes the documented v3.4.2 build fail on any drift.
+ * count; this default makes the documented v3.9.7 build fail on any drift.
  */
-export const DEFAULT_EXPECTED_RUNTIME_FILE_COUNT = 5614
+export const DEFAULT_EXPECTED_RUNTIME_FILE_COUNT = 5883
 
 const PACKAGE_NAME = 'dsh-labview-mcp-win32-x64'
 const PACKAGE_DESCRIPTION =
